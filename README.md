@@ -21,8 +21,11 @@ bongo-agent
 ### Windows
 1. Install Python from https://www.python.org/downloads/ (tick **Add Python to PATH**)
 2. Download this repo: green **Code** button → **Download ZIP**, then unzip it
-3. Double-click **install.bat**
-4. Run the `bongo-agent.bat` it creates, or double-click `agent.py`
+3. Double-click **install.bat** (it adds Bongo Agent to your PATH)
+4. Open a **new** cmd window and just type:
+```
+bongo-agent
+```
 
 ## Give it its own computer (GitHub Codespaces)
 1. Put this project in a GitHub repo
