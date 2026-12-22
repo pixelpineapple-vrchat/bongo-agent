@@ -34,8 +34,8 @@ The Windows version runs in PowerShell, which is already built into Windows.
 4. In the Codespaces terminal, run `python3 agent.py`
 
 ## Smart mode (real AI brain) 🧠
-Smart mode is ON by default with **no key needed** (free Pollinations AI).
-It's a bit slow — about 1 reply every 45 seconds.
+Smart mode is ON by default with **no key needed** (free Kilo Gateway AI,
+with Pollinations as backup). Replies usually take a few seconds.
 
 Want it faster? Use a free Groq key instead:
 1. Get a free key at https://console.groq.com/keys

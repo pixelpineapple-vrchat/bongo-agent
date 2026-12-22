@@ -76,7 +76,26 @@ def ask_ai(question, memory):
     owner = memory.get("owner", "friend")
     key = os.environ.get("GROQ_API_KEY")
     if not key:
-        # No-key smart mode via Pollinations free API (slow: ~1 reply per 45s)
+        # No-key fast smart mode via Kilo Gateway free models
+        payload = json.dumps({
+            "model": "kilo-auto/free",
+            "max_tokens": 200,
+            "include_reasoning": False,
+            "messages": [
+                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Keep replies short, playful, and helpful."},
+                {"role": "user", "content": question},
+            ],
+        }).encode()
+        req = urllib.request.Request(
+            "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+            data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as res:
+                data = json.load(res)
+            return data["choices"][0]["message"]["content"]
+        except Exception:
+            pass
+        # Fallback: Pollinations free API (slow)
         prompt = (f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. "
                   f"Your owner is {owner}. Keep replies short, playful, and helpful. "
                   f"Question: {question}")
