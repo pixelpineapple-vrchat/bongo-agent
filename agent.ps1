@@ -27,7 +27,16 @@ function Ask-AI($question) {
     #   setx GROQ_API_KEY "your-key-here"
     # (close and reopen cmd after that). Never share your key with anyone.
     $key = $env:GROQ_API_KEY
-    if (-not $key) { return $null }
+    if (-not $key) {
+        # No-key smart mode via Pollinations free API (slow: ~1 reply per 45s)
+        try {
+            $prompt = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Keep replies short, playful, and helpful. Question: $question"
+            $url = "https://text.pollinations.ai/" + [uri]::EscapeDataString($prompt) + "?model=openai-fast"
+            return (Invoke-RestMethod -Uri $url -Method Get -TimeoutSec 90)
+        } catch {
+            return "Monke brain glitch (free AI busy, wait a bit and try again)."
+        }
+    }
     $body = @{
         model = "llama-3.3-70b-versatile"
         messages = @(
@@ -43,8 +52,8 @@ function Ask-AI($question) {
     }
 }
 
-if ($env:GROQ_API_KEY) { Write-Host "Bongo Agent SMART MODE ON - Type 'help' or 'quit'." }
-else { Write-Host "Bongo Agent - Type 'help' or 'quit'. (Smart mode off: set GROQ_API_KEY for a real AI brain)" }
+if ($env:GROQ_API_KEY) { Write-Host "Bongo Agent SMART MODE ON (fast) - Type 'help' or 'quit'." }
+else { Write-Host "Bongo Agent SMART MODE ON (free, no key, a bit slow) - Type 'help' or 'quit'." }
 while ($true) {
     $text = Read-Host "you"
     if (-not $text) { continue }
@@ -70,6 +79,6 @@ while ($true) {
     else {
         $answer = Ask-AI $text
         if ($answer) { Write-Host "bongo> $answer" }
-        else { Write-Host "bongo> Monke brain loading... try 'help' (or turn on smart mode with a free GROQ_API_KEY)" }
+        else { Write-Host "bongo> Monke brain loading... try 'help'" }
     }
 }

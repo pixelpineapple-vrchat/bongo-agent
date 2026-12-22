@@ -65,17 +65,27 @@ def reply(text, memory):
     answer = ask_ai(text, memory)
     if answer:
         return answer
-    return "Monke brain loading... try 'help' 🦍 (or set GROQ_API_KEY for smart mode)"
+    return "Monke brain loading... try 'help' 🦍"
 
 
 def ask_ai(question, memory):
     """Smart mode via a free Groq API key in GROQ_API_KEY. Get one at
     https://console.groq.com/keys — never share your key."""
+    import urllib.parse
     import urllib.request
+    owner = memory.get("owner", "friend")
     key = os.environ.get("GROQ_API_KEY")
     if not key:
-        return None
-    owner = memory.get("owner", "friend")
+        # No-key smart mode via Pollinations free API (slow: ~1 reply per 45s)
+        prompt = (f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. "
+                  f"Your owner is {owner}. Keep replies short, playful, and helpful. "
+                  f"Question: {question}")
+        url = "https://text.pollinations.ai/" + urllib.parse.quote(prompt) + "?model=openai-fast"
+        try:
+            with urllib.request.urlopen(url, timeout=90) as res:
+                return res.read().decode().strip()
+        except Exception:
+            return "Monke brain glitch (free AI busy, wait a bit and try again)."
     payload = json.dumps({
         "model": "llama-3.3-70b-versatile",
         "messages": [

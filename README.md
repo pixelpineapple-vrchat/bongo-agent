@@ -34,10 +34,12 @@ The Windows version runs in PowerShell, which is already built into Windows.
 4. In the Codespaces terminal, run `python3 agent.py`
 
 ## Smart mode (real AI brain) 🧠
-Bongo Agent can use a free Groq AI key:
+Smart mode is ON by default with **no key needed** (free Pollinations AI).
+It's a bit slow — about 1 reply every 45 seconds.
+
+Want it faster? Use a free Groq key instead:
 1. Get a free key at https://console.groq.com/keys
 2. Windows cmd: `setx GROQ_API_KEY "your-key-here"` then close and reopen cmd
 3. Linux: `export GROQ_API_KEY="your-key-here"`
-4. Run `bongo-agent` — now ask it anything, not just commands
 
 Never share your API key with anyone or put it in the repo.
