@@ -23,7 +23,7 @@ def load_memory():
     if os.path.exists(MEMORY_FILE):
         with open(MEMORY_FILE) as f:
             return json.load(f)
-    return {"notes": []}
+    return {"notes": [], "owner": "BmoreInLifeFan"}
 
 
 def save_memory(memory):
@@ -34,7 +34,14 @@ def save_memory(memory):
 def reply(text, memory):
     t = text.lower().strip()
     if t in ("hi", "hello", "hey"):
-        return "Yo! Bongo here 🦍🍌 Type 'help' to see what I can do."
+        owner = memory.get("owner", "friend")
+        return f"Yo {owner}! Bongo here 🦍🍌🕶️ Type 'help' to see what I can do."
+    if t in ("who am i", "whats my name", "what's my name"):
+        return f"You're {memory.get('owner', 'my favorite monke')} 🦍🍌"
+    if t.startswith("my name is "):
+        memory["owner"] = text[len("my name is "):].strip()
+        save_memory(memory)
+        return f"Got it, I'll remember you, {memory['owner']} 🦍"
     if t == "help":
         return ("Commands:\n"
                 "  joke          - tell a joke\n"
