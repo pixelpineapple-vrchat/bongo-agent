@@ -1,22 +1,15 @@
 @echo off
-REM Install Bongo Agent on Windows - then just type: bongo-agent
-echo Installing Bongo Agent...
-
-where python >nul 2>nul
-if %errorlevel% neq 0 (
-  echo Python not found. Install it from https://www.python.org/downloads/
-  echo IMPORTANT: tick "Add Python to PATH" during install.
-  pause
-  exit /b 1
-)
+REM Install Bongo Agent on Windows - NO Python needed.
+REM After installing, just type: bongo-agent
+echo Installing Bongo Agent (no Python needed)...
 
 set INSTALL_DIR=%LOCALAPPDATA%\BongoAgent
 if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
-copy /Y "%~dp0agent.py" "%INSTALL_DIR%\agent.py" >nul
+copy /Y "%~dp0agent.ps1" "%INSTALL_DIR%\agent.ps1" >nul
 
 > "%INSTALL_DIR%\bongo-agent.bat" echo @echo off
 >> "%INSTALL_DIR%\bongo-agent.bat" echo title Bongo Agent
->> "%INSTALL_DIR%\bongo-agent.bat" echo python "%INSTALL_DIR%\agent.py" %%*
+>> "%INSTALL_DIR%\bongo-agent.bat" echo powershell -NoProfile -ExecutionPolicy Bypass -File "%INSTALL_DIR%\agent.ps1" %%*
 
 REM Add install folder to your PATH so "bongo-agent" works in any cmd
 echo %PATH% | find /I "%INSTALL_DIR%" >nul
