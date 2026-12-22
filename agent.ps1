@@ -21,7 +21,30 @@ $Jokes = @(
     "I tried wrapping presents and wrapped myself"
 )
 
-Write-Host "Bongo Agent - Type 'help' or 'quit'."
+function Ask-AI($question) {
+    # Smart mode: uses a free Groq API key from the GROQ_API_KEY environment variable.
+    # Get a free key at https://console.groq.com/keys then in cmd run:
+    #   setx GROQ_API_KEY "your-key-here"
+    # (close and reopen cmd after that). Never share your key with anyone.
+    $key = $env:GROQ_API_KEY
+    if (-not $key) { return $null }
+    $body = @{
+        model = "llama-3.3-70b-versatile"
+        messages = @(
+            @{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Keep replies short, playful, and helpful. Use monke humor and banana jokes sometimes, but actually answer the question." },
+            @{ role = "user"; content = $question }
+        )
+    } | ConvertTo-Json -Depth 5
+    try {
+        $res = Invoke-RestMethod -Uri "https://api.groq.com/openai/v1/chat/completions" -Method Post -Headers @{ Authorization = "Bearer $key" } -ContentType "application/json" -Body $body
+        return $res.choices[0].message.content
+    } catch {
+        return "Monke brain glitch (AI request failed). Check your GROQ_API_KEY."
+    }
+}
+
+if ($env:GROQ_API_KEY) { Write-Host "Bongo Agent SMART MODE ON - Type 'help' or 'quit'." }
+else { Write-Host "Bongo Agent - Type 'help' or 'quit'. (Smart mode off: set GROQ_API_KEY for a real AI brain)" }
 while ($true) {
     $text = Read-Host "you"
     if (-not $text) { continue }
@@ -44,5 +67,9 @@ while ($true) {
         if ($Notes.Count -eq 0) { Write-Host "bongo> No notes yet. Try: remember buy bananas" }
         else { $Notes | ForEach-Object { Write-Host "bongo> - $_" } }
     }
-    else { Write-Host "bongo> Monke brain loading... try 'help'" }
+    else {
+        $answer = Ask-AI $text
+        if ($answer) { Write-Host "bongo> $answer" }
+        else { Write-Host "bongo> Monke brain loading... try 'help' (or turn on smart mode with a free GROQ_API_KEY)" }
+    }
 }

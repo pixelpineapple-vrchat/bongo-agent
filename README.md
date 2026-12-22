@@ -33,7 +33,11 @@ The Windows version runs in PowerShell, which is already built into Windows.
 3. That gives your agent its own cloud Linux computer
 4. In the Codespaces terminal, run `python3 agent.py`
 
-## Make it smarter later
-- Add an AI API key (OpenAI / Anthropic / etc.) as a secret
-- Give it tools: web search, files, reminders
-- Keep it running on a small cloud server
+## Smart mode (real AI brain) 🧠
+Bongo Agent can use a free Groq AI key:
+1. Get a free key at https://console.groq.com/keys
+2. Windows cmd: `setx GROQ_API_KEY "your-key-here"` then close and reopen cmd
+3. Linux: `export GROQ_API_KEY="your-key-here"`
+4. Run `bongo-agent` — now ask it anything, not just commands
+
+Never share your API key with anyone or put it in the repo.

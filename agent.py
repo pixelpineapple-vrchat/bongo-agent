@@ -62,7 +62,38 @@ def reply(text, memory):
         if not memory["notes"]:
             return "No notes yet. Try: remember buy bananas"
         return "\n".join(f"- {n}" for n in memory["notes"])
-    return "Monke brain loading... try 'help' 🦍"
+    answer = ask_ai(text, memory)
+    if answer:
+        return answer
+    return "Monke brain loading... try 'help' 🦍 (or set GROQ_API_KEY for smart mode)"
+
+
+def ask_ai(question, memory):
+    """Smart mode via a free Groq API key in GROQ_API_KEY. Get one at
+    https://console.groq.com/keys — never share your key."""
+    import urllib.request
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        return None
+    owner = memory.get("owner", "friend")
+    payload = json.dumps({
+        "model": "llama-3.3-70b-versatile",
+        "messages": [
+            {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Keep replies short, playful, and helpful."},
+            {"role": "user", "content": question},
+        ],
+    }).encode()
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=payload,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            data = json.load(res)
+        return data["choices"][0]["message"]["content"]
+    except Exception:
+        return "Monke brain glitch (AI request failed). Check your GROQ_API_KEY."
 
 
 def main():
