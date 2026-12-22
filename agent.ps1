@@ -75,7 +75,20 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | remember X | notes | who am i | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | remember X | notes | search X | who am i | quit" }
+    elseif ($t.StartsWith("search ")) {
+        $query = $text.Substring(7).Trim()
+        try {
+            $url = "https://www.bing.com/search?format=rss&q=" + [uri]::EscapeDataString($query)
+            $feed = Invoke-RestMethod -Uri $url -Headers @{ "User-Agent" = "Mozilla/5.0" } -TimeoutSec 30
+            Write-Host "bongo> Top results for '$query':"
+            $feed | Select-Object -First 3 | ForEach-Object {
+                Write-Host "- $($_.title)"
+                Write-Host "  $($_.description)"
+                Write-Host "  $($_.link)"
+            }
+        } catch { Write-Host "bongo> Monke search glitch, try again" }
+    }
     elseif ($t -eq "joke") { Write-Host "bongo> $($Jokes | Get-Random)" }
     elseif ($t -eq "time") { Write-Host "bongo> It's $(Get-Date -Format 'h:mm tt on dddd, MMMM d')" }
     elseif ($t -eq "who am i") { Write-Host "bongo> You're $Owner" }

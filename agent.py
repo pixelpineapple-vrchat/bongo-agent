@@ -48,6 +48,7 @@ def reply(text, memory):
                 "  time          - what time is it\n"
                 "  remember X    - save a note\n"
                 "  notes         - show saved notes\n"
+                "  search X      - search the web\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -62,10 +63,34 @@ def reply(text, memory):
         if not memory["notes"]:
             return "No notes yet. Try: remember buy bananas"
         return "\n".join(f"- {n}" for n in memory["notes"])
+    if t.startswith("search "):
+        return web_search(text[len("search "):].strip())
     answer = ask_ai(text, memory)
     if answer:
         return answer
     return "Monke brain loading... try 'help' 🦍"
+
+
+def web_search(query):
+    """Search the web via Bing RSS (no key needed). Returns top results."""
+    import html
+    import re
+    import urllib.parse
+    import urllib.request
+    url = "https://www.bing.com/search?format=rss&q=" + urllib.parse.quote(query)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            feed = res.read().decode("utf-8", "ignore")
+    except Exception:
+        return "Monke search glitch, try again 🦍"
+    items = re.findall(r"<item><title>(.*?)</title><link>(.*?)</link><description>(.*?)</description>", feed, re.S)
+    if not items:
+        return f"No results for '{query}' 🦍"
+    lines = [f"🔍 Top results for '{query}':"]
+    for title, link, desc in items[:3]:
+        lines.append(f"- {html.unescape(title)}\n  {html.unescape(desc)[:160]}\n  {link}")
+    return "\n".join(lines)
 
 
 def ask_ai(question, memory):
