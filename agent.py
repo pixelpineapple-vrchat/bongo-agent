@@ -130,7 +130,7 @@ def reply(text, memory):
         HISTORY.clear()
         return "Chat forgotten, fresh monke brain 🧠🍌"
     if t == "version":
-        return "Baby Bongo v2.0 - smarter brain + web search + notes 🦍⚡"
+        return "Baby Bongo v3.0 150% smart - smarter brain + web search + notes 🦍⚡"
     if t in ("play tag", "play gorilla tag", "tag"):
         GAME["tag_rounds"] = 3
         GAME["tag_score"] = 0
@@ -254,11 +254,11 @@ def ask_ai(question, memory):
         # No-key fast smart mode via Kilo Gateway free models
         payload = json.dumps({
             "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
-            "max_tokens": 600,
+            "max_tokens": 1200,
             "include_reasoning": False,
             "messages": [
-                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Be playful with monke humor, but be genuinely smart: when asked why or how something works, explain it clearly step by step with a fun example. Remember the conversation so follow-up questions make sense."},
-            ] + HISTORY[-10:] + [
+                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Be playful with monke humor, but be 150% smart: think carefully before answering, explain why/how step by step with a fun example, give the real answer first then the funny part, admit when unsure instead of guessing, remember the whole conversation so follow-ups like 'why?' make sense, and end hard answers with a one-line summary."},
+            ] + HISTORY[-20:] + [
                 {"role": "user", "content": question},
             ],
         }).encode()

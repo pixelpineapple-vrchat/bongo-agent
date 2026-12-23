@@ -38,15 +38,15 @@ function Ask-AI($question) {
         try {
             $body = @{
                 model = "nvidia/nemotron-3-ultra-550b-a55b:free"
-                max_tokens = 600
+                max_tokens = 1200
                 include_reasoning = $false
-                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be playful with monke humor, but be genuinely smart: when asked why or how something works, explain it clearly step by step with a fun example. Remember the conversation so follow-up questions make sense." }) + $script:History + @(@{ role = "user"; content = $question })
+                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be playful with monke humor, but be 150% smart: think carefully before answering, explain why/how step by step with a fun example, give the real answer first then the funny part, admit when unsure instead of guessing, remember the whole conversation so follow-ups like 'why?' make sense, and end hard answers with a one-line summary." }) + $script:History + @(@{ role = "user"; content = $question })
             } | ConvertTo-Json -Depth 5
             $res = Invoke-RestMethod -Uri "https://ai-gateway.kilo.ai/api/v1/chat/completions" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 90
             $answer = $res.choices[0].message.content
             $script:History += @{ role = "user"; content = $question }
             $script:History += @{ role = "assistant"; content = $answer }
-            if ($script:History.Count -gt 10) { $script:History = $script:History[-10..-1] }
+            if ($script:History.Count -gt 20) { $script:History = $script:History[-20..-1] }
             return $answer
         } catch {
             # Fallback: Pollinations free API (slow)
@@ -124,7 +124,7 @@ while ($true) {
     elseif ($t -eq "banana") { $Bananas++; Save-Memory; Write-Host "bongo> Nom! Banana #$Bananas eaten" }
     elseif ($t -eq "bananas") { Write-Host "bongo> Bongo has eaten $Bananas bananas" }
     elseif ($t -in @("clear history","forget chat","new chat")) { $History = @(); Write-Host "bongo> Chat forgotten, fresh monke brain" }
-    elseif ($t -eq "version") { Write-Host "bongo> Baby Bongo v2.0 - smarter brain + web search + notes" }
+    elseif ($t -eq "version") { Write-Host "bongo> Baby Bongo v3.0 150% smart - smarter brain + web search + notes" }
     elseif ($t -in @("clear notes","delete all notes","remove all notes")) {
         $Notes = @(); Save-Memory; Write-Host "bongo> All notes deleted"
     }
