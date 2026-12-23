@@ -82,7 +82,7 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | make vr game | draw banana | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | make vr game | draw banana | draw big banana | quit" }
     elseif ($t -in @("play tag","play gorilla tag","tag")) { $TagRounds = 3; $TagScore = 0; Write-Host "bongo> TAG GAME! Bongo is running! 3 rounds - type left, right, or straight to chase him!" }
     elseif ($t -in @("left","right","straight") -and $TagRounds -gt 0) {
         $TagRounds--; $went = @("left","right","straight") | Get-Random
@@ -187,6 +187,29 @@ while ($true) {
         Set-Content (Join-Path $folder "index.html") $html
         Set-Content (Join-Path $folder "README.md") "# Bongo VR Tag`n`nOpen index.html in your Quest browser and tap the VR button."
         Write-Host "bongo> VR game created in folder 'vr-game'! Open vr-game/index.html in your Quest browser and tap the VR button!"
+    }
+
+    elseif ($t.StartsWith("draw big ")) {
+        $what = $t.Substring(9).Trim()
+        $art = @{
+            banana = @("......YY........",".....YYY........","....YY.Y........","...YY...Y.......","..YY.....Y......","..YY......Y.....","...YY......Y....","....YYY.....Y...","......YYYYYY....","........YYYY....")
+            heart = @("..RRR...RRR..",".RRRRR.RRRRR.","RRRRRRRRRRRRR","RRRRWRRRRRRRR",".RRRRRRRRRRR.","..RRRRRRRRR..","...RRRRRRR...","....RRRRR....",".....RRR.....","......R......")
+            monke = @("...OOOOOO...","..OOOOOOOO..",".OOOWWWOOOO.",".OWKWWWWKWO.",".OWWWWWWWWO.","..OWWKKWWO..","...OOOOOO...","..GGGGGGGG..",".GGGGGGGGGG.","..GG....GG..")
+            star = @(".....YY.....",".....YY.....","....YYYY....","YYYYYYYYYYYY",".YYYYYYYYYY.","..YYYYYYYY..","...YY..YY...","..YY....YY..",".YY......YY.")
+        }
+        $grid = $art[$what]
+        if (-not $grid) {
+            $ans = Ask-AI "Make pixel art of: $what. Reply ONLY a grid, 24 columns wide, 14 rows. Use ONLY these letters: R=red B=blue Y=yellow W=white K=black G=green O=orange P=pink .=background. No words, no explanation, just the grid lines."
+            $grid = $ans -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[RBYWKGOP.]+$' }
+        }
+        $colors = @{ R="Red"; B="Blue"; Y="Yellow"; W="White"; K="Black"; G="Green"; O="DarkYellow"; P="Magenta"; "."="DarkGray" }
+        foreach ($row in $grid) {
+            foreach ($ch in $row.ToCharArray()) {
+                $c = $colors[[string]$ch]; if (-not $c) { $c = "Gray" }
+                Write-Host -NoNewline -ForegroundColor $c $(if ($ch -eq '.') { "0" } else { "@" })
+            }
+            Write-Host ""
+        }
     }
     elseif ($t.StartsWith("draw ")) {
         $what = $t.Substring(5).Trim()

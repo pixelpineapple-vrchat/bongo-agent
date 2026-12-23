@@ -75,6 +75,7 @@ def reply(text, memory):
                 "  make vr game  - create a 3D VR game project\n"
                 "  draw banana   - text picture (banana/monke/tree/house/rocket)\n"
                 "  draw X        - AI text picture of anything\n"
+                "  draw big X    - BIG colored text art like a picture\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -172,6 +173,8 @@ def reply(text, memory):
 
     if t in ("make vr game", "make vr project", "create vr game", "vr game"):
         return make_vr_game()
+    if t.startswith("draw big "):
+        return draw_big(text[len("draw big "):].strip(), memory)
     if t.startswith("draw "):
         return draw_ascii(text[len("draw "):].strip(), memory)
     answer = ask_ai(text, memory)
@@ -219,6 +222,33 @@ def make_vr_game():
     with open(os.path.join(folder, "README.md"), "w") as f:
         f.write("# Bongo VR Tag\n\nOpen index.html in your Quest browser and tap the VR button. WASD + mouse on PC. Edit index.html to change colors, shapes and text!\n")
     return "🥽 VR game created in folder 'vr-game'! Open vr-game/index.html in your Quest browser and tap the VR button to play in 3D!"
+
+
+COLORS = {"R":"\033[31m","B":"\033[34m","Y":"\033[33m","W":"\033[37m","K":"\033[30m","G":"\033[32m","O":"\033[38;5;208m","P":"\033[35m",".":"\033[90m"}
+BIG_ART = {
+"banana": ["......YY........",".....YYY........","....YY.Y........","...YY...Y.......","..YY.....Y......","..YY......Y.....","...YY......Y....","....YYY.....Y...","......YYYYYY....","........YYYY...."],
+"heart": ["..RRR...RRR..",".RRRRR.RRRRR.","RRRRRRRRRRRRR","RRRRWRRRRRRRR",".RRRRRRRRRRR.","..RRRRRRRRR..","...RRRRRRR...","....RRRRR....",".....RRR.....","......R......"],
+"monke": ["...OOOOOO...","..OOOOOOOO..",".OOOWWWWO OO.".replace(" ","O"),".OWKWWWWKWO.",".OWWWWWWWWO.","..OWWKKWWO..","...OOOOOO...","..GGGGGGGG..",".GGGGGGGGGG.","..GG....GG.."],
+"star": [".....YY.....",".....YY.....","....YYYY....","YYYYYYYYYYYY",".YYYYYYYYYY.","..YYYYYYYY..","...YY..YY...","..YY....YY..",".YY......YY."],
+}
+def colorize(grid):
+    out=[]
+    for row in grid:
+        line=""
+        for ch in row:
+            line += COLORS.get(ch,"") + ("@" if ch!="." else "0")
+        out.append(line+"\033[0m")
+    return "\n".join(out)
+
+def draw_big(what, memory):
+    key=what.lower().strip()
+    if key in BIG_ART:
+        return colorize(BIG_ART[key])
+    ans=ask_ai(f"Make pixel art of: {what}. Reply ONLY a grid, 24 columns wide, 14 rows. Use ONLY these letters: R=red B=blue Y=yellow W=white K=black G=green O=orange P=pink .=background. No words, no explanation, just the grid lines.", memory)
+    if not ans:
+        return "Monke art glitch, try: draw big banana"
+    rows=[r.strip() for r in ans.splitlines() if r.strip() and all(c in "RBYWKGOP." for c in r.strip())]
+    return colorize(rows) if rows else ans
 
 
 def web_search(query):
