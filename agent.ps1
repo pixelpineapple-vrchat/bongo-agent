@@ -15,6 +15,8 @@ function Save-Memory {
     @{ owner = $Owner; notes = $Notes } | ConvertTo-Json | Set-Content $MemoryFile
 }
 
+$History = @()  # last messages so baby Bongo remembers the conversation
+
 $Jokes = @(
     "Why did Bongo bring a ladder? To reach the high bananas",
     "Monke down, send snacks",
@@ -31,16 +33,17 @@ function Ask-AI($question) {
         # No-key fast smart mode via Kilo Gateway free models
         try {
             $body = @{
-                model = "kilo-auto/free"
-                max_tokens = 200
+                model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+                max_tokens = 600
                 include_reasoning = $false
-                messages = @(
-                    @{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Keep replies short, playful, and helpful." },
-                    @{ role = "user"; content = $question }
-                )
+                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be playful with monke humor, but be genuinely smart: when asked why or how something works, explain it clearly step by step with a fun example. Remember the conversation so follow-up questions make sense." }) + $script:History + @(@{ role = "user"; content = $question })
             } | ConvertTo-Json -Depth 5
             $res = Invoke-RestMethod -Uri "https://ai-gateway.kilo.ai/api/v1/chat/completions" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 90
-            return $res.choices[0].message.content
+            $answer = $res.choices[0].message.content
+            $script:History += @{ role = "user"; content = $question }
+            $script:History += @{ role = "assistant"; content = $answer }
+            if ($script:History.Count -gt 10) { $script:History = $script:History[-10..-1] }
+            return $answer
         } catch {
             # Fallback: Pollinations free API (slow)
             try {
@@ -75,7 +78,20 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | remember X | notes | search X | who am i | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | quit" }
+    elseif ($t -in @("clear notes","delete all notes","remove all notes")) {
+        $Notes = @(); Save-Memory; Write-Host "bongo> All notes deleted"
+    }
+    elseif ($t.StartsWith("remove note ") -or $t.StartsWith("delete note ")) {
+        $n = 0
+        if ([int]::TryParse(($t -split " ")[-1], [ref]$n) -and $n -ge 1 -and $n -le $Notes.Count) {
+            $removed = $Notes[$n-1]
+            $list = [System.Collections.ArrayList]@($Notes)
+            $list.RemoveAt($n-1)
+            $Notes = @($list)
+            Save-Memory; Write-Host "bongo> Removed note ${n}: $removed"
+        } else { Write-Host "bongo> Which note? Type 'notes' to see numbers, then 'remove note 1'" }
+    }
     elseif ($t.StartsWith("search ")) {
         $query = $text.Substring(7).Trim()
         try {
@@ -102,7 +118,7 @@ while ($true) {
     }
     elseif ($t -eq "notes") {
         if ($Notes.Count -eq 0) { Write-Host "bongo> No notes yet. Try: remember buy bananas" }
-        else { $Notes | ForEach-Object { Write-Host "bongo> - $_" } }
+        else { for ($i=0; $i -lt $Notes.Count; $i++) { Write-Host "bongo> $($i+1). $($Notes[$i])" } }
     }
     else {
         $answer = Ask-AI $text

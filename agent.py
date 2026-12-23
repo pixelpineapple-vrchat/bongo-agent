@@ -31,6 +31,9 @@ def save_memory(memory):
         json.dump(memory, f, indent=2)
 
 
+HISTORY = []  # last few messages so baby Bongo remembers the conversation
+
+
 def reply(text, memory):
     t = text.lower().strip()
     if t in ("hi", "hello", "hey"):
@@ -49,6 +52,10 @@ def reply(text, memory):
                 "  remember X    - save a note\n"
                 "  notes         - show saved notes\n"
                 "  search X      - search the web\n"
+                "  remove note N - delete note number N\n"
+                "  clear notes   - delete all notes\n"
+                "  my name is X  - teach Bongo your name\n"
+                "  who am i      - Bongo says your name\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -62,7 +69,19 @@ def reply(text, memory):
     if t == "notes":
         if not memory["notes"]:
             return "No notes yet. Try: remember buy bananas"
-        return "\n".join(f"- {n}" for n in memory["notes"])
+        return "\n".join(f"{i+1}. {n}" for i, n in enumerate(memory["notes"]))
+    if t.startswith("remove note ") or t.startswith("delete note "):
+        try:
+            n = int(t.split()[-1])
+            removed = memory["notes"].pop(n - 1)
+            save_memory(memory)
+            return f"Removed note {n}: {removed} 🗑️"
+        except (ValueError, IndexError):
+            return "Which note? Type 'notes' to see numbers, then 'remove note 1'"
+    if t in ("clear notes", "delete all notes", "remove all notes"):
+        memory["notes"] = []
+        save_memory(memory)
+        return "All notes deleted 🗑️🍌"
     if t.startswith("search "):
         return web_search(text[len("search "):].strip())
     answer = ask_ai(text, memory)
@@ -103,11 +122,12 @@ def ask_ai(question, memory):
     if not key:
         # No-key fast smart mode via Kilo Gateway free models
         payload = json.dumps({
-            "model": "kilo-auto/free",
-            "max_tokens": 200,
+            "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "max_tokens": 600,
             "include_reasoning": False,
             "messages": [
-                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Keep replies short, playful, and helpful."},
+                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Be playful with monke humor, but be genuinely smart: when asked why or how something works, explain it clearly step by step with a fun example. Remember the conversation so follow-up questions make sense."},
+            ] + HISTORY[-10:] + [
                 {"role": "user", "content": question},
             ],
         }).encode()
@@ -117,7 +137,10 @@ def ask_ai(question, memory):
         try:
             with urllib.request.urlopen(req, timeout=90) as res:
                 data = json.load(res)
-            return data["choices"][0]["message"]["content"]
+            answer = data["choices"][0]["message"]["content"]
+            HISTORY.append({"role": "user", "content": question})
+            HISTORY.append({"role": "assistant", "content": answer})
+            return answer
         except Exception:
             pass
         # Fallback: Pollinations free API (slow)
