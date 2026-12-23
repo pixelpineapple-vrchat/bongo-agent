@@ -56,6 +56,15 @@ def reply(text, memory):
                 "  clear notes   - delete all notes\n"
                 "  my name is X  - teach Bongo your name\n"
                 "  who am i      - Bongo says your name\n"
+                "  date          - today's date\n"
+                "  calc 2+2      - do math\n"
+                "  flip coin     - heads or tails\n"
+                "  roll dice     - roll a dice\n"
+                "  pick A or B   - Bongo chooses\n"
+                "  banana        - banana counter +1\n"
+                "  bananas       - how many bananas eaten\n"
+                "  clear history - forget this chat\n"
+                "  version       - baby Bongo version\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -84,6 +93,34 @@ def reply(text, memory):
         return "All notes deleted 🗑️🍌"
     if t.startswith("search "):
         return web_search(text[len("search "):].strip())
+    if t == "date":
+        return datetime.datetime.now().strftime("Today is %A, %B %d, %Y 📅")
+    if t.startswith("calc "):
+        expr = t[len("calc "):].strip()
+        if all(c in "0123456789+-*/(). " for c in expr) and expr:
+            try:
+                return f"{expr} = {eval(expr)} 🧮🍌"
+            except Exception:
+                return "Math glitch, try: calc 2+2"
+        return "Only numbers and + - * / ( ) pls, like: calc 2+2"
+    if t in ("flip coin", "coin flip", "flip a coin"):
+        return f"🪙 {random.choice(['Heads!', 'Tails!'])}"
+    if t in ("roll dice", "roll a dice", "dice"):
+        return f"🎲 You rolled a {random.randint(1, 6)}!"
+    if t.startswith("pick ") and " or " in t:
+        options = [o.strip() for o in text[len("pick "):].split(" or ") if o.strip()]
+        return f"Bongo picks: {random.choice(options)} 🦍" if options else "Try: pick pizza or burgers"
+    if t == "banana":
+        memory["bananas"] = memory.get("bananas", 0) + 1
+        save_memory(memory)
+        return f"Nom! Banana #{memory['bananas']} eaten 🍌😋"
+    if t == "bananas":
+        return f"Bongo has eaten {memory.get('bananas', 0)} bananas 🍌"
+    if t in ("clear history", "forget chat", "new chat"):
+        HISTORY.clear()
+        return "Chat forgotten, fresh monke brain 🧠🍌"
+    if t == "version":
+        return "Baby Bongo v2.0 - smarter brain + web search + notes 🦍⚡"
     answer = ask_ai(text, memory)
     if answer:
         return answer

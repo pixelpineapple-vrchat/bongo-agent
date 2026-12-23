@@ -2,17 +2,19 @@
 $MemoryFile = Join-Path $PSScriptRoot "memory.json"
 $Owner = "BmoreInLifeFan"
 $Notes = @()
+$Bananas = 0
 
 if (Test-Path $MemoryFile) {
     try {
         $saved = Get-Content $MemoryFile -Raw | ConvertFrom-Json
         if ($saved.owner) { $Owner = $saved.owner }
         if ($saved.notes) { $Notes = @($saved.notes) }
+        if ($saved.bananas) { $Bananas = [int]$saved.bananas }
     } catch {}
 }
 
 function Save-Memory {
-    @{ owner = $Owner; notes = $Notes } | ConvertTo-Json | Set-Content $MemoryFile
+    @{ owner = $Owner; notes = $Notes; bananas = $Bananas } | ConvertTo-Json | Set-Content $MemoryFile
 }
 
 $History = @()  # last messages so baby Bongo remembers the conversation
@@ -78,7 +80,25 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | quit" }
+    elseif ($t -eq "date") { Write-Host "bongo> Today is $(Get-Date -Format 'dddd, MMMM d, yyyy')" }
+    elseif ($t.StartsWith("calc ")) {
+        $expr = $t.Substring(5).Trim()
+        if ($expr -match '^[0-9+\-*/(). ]+$') {
+            try { Write-Host "bongo> $expr = $(Invoke-Expression $expr)" }
+            catch { Write-Host "bongo> Math glitch, try: calc 2+2" }
+        } else { Write-Host "bongo> Only numbers and + - * / ( ) pls, like: calc 2+2" }
+    }
+    elseif ($t -in @("flip coin","coin flip","flip a coin")) { Write-Host "bongo> $(@('Heads!','Tails!') | Get-Random)" }
+    elseif ($t -in @("roll dice","roll a dice","dice")) { Write-Host "bongo> You rolled a $(Get-Random -Minimum 1 -Maximum 7)!" }
+    elseif ($t.StartsWith("pick ") -and $t.Contains(" or ")) {
+        $options = $text.Substring(5) -split " or " | Where-Object { $_.Trim() }
+        Write-Host "bongo> Bongo picks: $($options | Get-Random)"
+    }
+    elseif ($t -eq "banana") { $Bananas++; Save-Memory; Write-Host "bongo> Nom! Banana #$Bananas eaten" }
+    elseif ($t -eq "bananas") { Write-Host "bongo> Bongo has eaten $Bananas bananas" }
+    elseif ($t -in @("clear history","forget chat","new chat")) { $History = @(); Write-Host "bongo> Chat forgotten, fresh monke brain" }
+    elseif ($t -eq "version") { Write-Host "bongo> Baby Bongo v2.0 - smarter brain + web search + notes" }
     elseif ($t -in @("clear notes","delete all notes","remove all notes")) {
         $Notes = @(); Save-Memory; Write-Host "bongo> All notes deleted"
     }
