@@ -72,6 +72,9 @@ def reply(text, memory):
                 "  mine          - mine a block\n"
                 "  inventory     - show your blocks\n"
                 "  build         - build with your blocks\n"
+                "  make vr game  - create a 3D VR game project\n"
+                "  draw banana   - text picture (banana/monke/tree/house/rocket)\n"
+                "  draw X        - AI text picture of anything\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -166,10 +169,56 @@ def reply(text, memory):
         memory["inventory"] = {}
         save_memory(memory)
         return f"🏠 You built a {random.choice(['banana house 🍌', 'monke treehouse 🌳', 'diamond castle 💎', 'gorilla cave 🦍'])} with {total} blocks!"
+
+    if t in ("make vr game", "make vr project", "create vr game", "vr game"):
+        return make_vr_game()
+    if t.startswith("draw "):
+        return draw_ascii(text[len("draw "):].strip(), memory)
     answer = ask_ai(text, memory)
     if answer:
         return answer
     return "Monke brain loading... try 'help' 🦍"
+
+
+ASCII_ART = {
+    "banana": "   __\n  /  |\n |   |\n  \\  |\n   \\ |\n    \\|  BANANA! 🍌",
+    "monke": "  /\\_/\\\n ( o.o )\n  > ^ <   BONGO! 🦍",
+    "tree": "    *\n   ***\n  *****\n *******\n    |\n    |",
+    "house": "   /\\\n  /  \\\n /____\\\n | [] |\n |____|",
+    "rocket": "   /\\\n  |  |\n  |🚀|\n /|  |\\\n  |__|\n  /  \\",
+    "heart": " ** **\n*****\n ***\n  *",
+    "star": "  *\n ***\n*****\n ***\n  *",
+}
+
+def draw_ascii(what, memory):
+    key = what.lower().strip()
+    if key in ASCII_ART:
+        return ASCII_ART[key]
+    ans = ask_ai(f"Draw a simple ASCII art picture of: {what}. Use only text characters, max 12 lines, no explanation, just the art.", memory)
+    return ans or "Monke art glitch, try: draw banana"
+
+def make_vr_game():
+    folder = os.path.join(os.path.dirname(__file__), "vr-game")
+    os.makedirs(folder, exist_ok=True)
+    html = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bongo VR Tag</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script></head>
+<body>
+<a-scene background="color: #87CEEB">
+  <a-plane rotation="-90 0 0" width="30" height="30" color="#7CFC00"></a-plane>
+  <a-box position="0 1 -5" color="#FFD700" animation="property: rotation; to: 0 360 0; loop: true; dur: 4000"></a-box>
+  <a-sphere position="3 1.5 -6" radius="0.7" color="brown"></a-sphere>
+  <a-cylinder position="-3 1 -6" radius="0.4" height="2" color="green"></a-cylinder>
+  <a-text value="BONGO VR TAG - catch the banana box!" position="-2 3 -6" color="black"></a-text>
+  <a-entity camera look-controls wasd-controls position="0 1.6 0"></a-entity>
+</a-scene>
+</body></html>
+"""
+    with open(os.path.join(folder, "index.html"), "w") as f:
+        f.write(html)
+    with open(os.path.join(folder, "README.md"), "w") as f:
+        f.write("# Bongo VR Tag\n\nOpen index.html in your Quest browser and tap the VR button. WASD + mouse on PC. Edit index.html to change colors, shapes and text!\n")
+    return "🥽 VR game created in folder 'vr-game'! Open vr-game/index.html in your Quest browser and tap the VR button to play in 3D!"
 
 
 def web_search(query):

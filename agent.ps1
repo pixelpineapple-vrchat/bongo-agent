@@ -82,7 +82,7 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | make vr game | draw banana | quit" }
     elseif ($t -in @("play tag","play gorilla tag","tag")) { $TagRounds = 3; $TagScore = 0; Write-Host "bongo> TAG GAME! Bongo is running! 3 rounds - type left, right, or straight to chase him!" }
     elseif ($t -in @("left","right","straight") -and $TagRounds -gt 0) {
         $TagRounds--; $went = @("left","right","straight") | Get-Random
@@ -165,6 +165,39 @@ while ($true) {
     elseif ($t -eq "notes") {
         if ($Notes.Count -eq 0) { Write-Host "bongo> No notes yet. Try: remember buy bananas" }
         else { for ($i=0; $i -lt $Notes.Count; $i++) { Write-Host "bongo> $($i+1). $($Notes[$i])" } }
+    }
+
+    elseif ($t -in @("make vr game","make vr project","create vr game","vr game")) {
+        $folder = Join-Path $PSScriptRoot "vr-game"
+        New-Item -ItemType Directory -Force -Path $folder | Out-Null
+        $html = @'
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bongo VR Tag</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script></head>
+<body>
+<a-scene background="color: #87CEEB">
+  <a-plane rotation="-90 0 0" width="30" height="30" color="#7CFC00"></a-plane>
+  <a-box position="0 1 -5" color="#FFD700" animation="property: rotation; to: 0 360 0; loop: true; dur: 4000"></a-box>
+  <a-sphere position="3 1.5 -6" radius="0.7" color="brown"></a-sphere>
+  <a-text value="BONGO VR TAG - catch the banana box!" position="-2 3 -6" color="black"></a-text>
+  <a-entity camera look-controls wasd-controls position="0 1.6 0"></a-entity>
+</a-scene>
+</body></html>
+'@
+        Set-Content (Join-Path $folder "index.html") $html
+        Set-Content (Join-Path $folder "README.md") "# Bongo VR Tag`n`nOpen index.html in your Quest browser and tap the VR button."
+        Write-Host "bongo> VR game created in folder 'vr-game'! Open vr-game/index.html in your Quest browser and tap the VR button!"
+    }
+    elseif ($t.StartsWith("draw ")) {
+        $what = $t.Substring(5).Trim()
+        switch ($what) {
+            "banana" { Write-Host "bongo>    __`n  /  |`n |   |`n  \  |`n   \ |`n    \|  BANANA!" }
+            "monke"  { Write-Host "bongo>   /\_/\`n ( o.o )`n  > ^ <   BONGO!" }
+            "tree"   { Write-Host "bongo>     *`n    ***`n   *****`n  *******`n     |" }
+            "house"  { Write-Host "bongo>    /\`n   /  \`n  /____\`n  | [] |`n  |____|" }
+            "rocket" { Write-Host "bongo>    /\`n   |  |`n   |  |`n  /|  |\`n   |__|" }
+            default  { Write-Host "bongo> $(Ask-AI "Draw a simple ASCII art picture of: $what. Use only text characters, max 12 lines, no explanation, just the art.")" }
+        }
     }
     else {
         $answer = Ask-AI $text
