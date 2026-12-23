@@ -38,9 +38,9 @@ function Ask-AI($question) {
         try {
             $body = @{
                 model = "nvidia/nemotron-3-ultra-550b-a55b:free"
-                max_tokens = 1200
+                max_tokens = 2000
                 include_reasoning = $false
-                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be 150% smart but talk clean and simple: short plain-text replies, no markdown, no bold, no headings, no extra details. Only explain step by step when asked why or how. Remember the conversation so follow-ups make sense." }) + $script:History + @(@{ role = "user"; content = $question })
+                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Think like the smartest human alive: reason carefully step by step in your head, check your own answer for mistakes before replying, use logic, math and science correctly, connect ideas, and solve hard problems. But talk clean and simple: short plain-text replies, no markdown, no bold, no headings, no extra details. Only explain step by step when asked why or how. If unsure, say so. Remember the conversation so follow-ups make sense." }) + $script:History + @(@{ role = "user"; content = $question })
             } | ConvertTo-Json -Depth 5
             $res = Invoke-RestMethod -Uri "https://ai-gateway.kilo.ai/api/v1/chat/completions" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 90
             $answer = $res.choices[0].message.content
@@ -124,7 +124,7 @@ while ($true) {
     elseif ($t -eq "banana") { $Bananas++; Save-Memory; Write-Host "bongo> Nom! Banana #$Bananas eaten" }
     elseif ($t -eq "bananas") { Write-Host "bongo> Bongo has eaten $Bananas bananas" }
     elseif ($t -in @("clear history","forget chat","new chat")) { $History = @(); Write-Host "bongo> Chat forgotten, fresh monke brain" }
-    elseif ($t -eq "version") { Write-Host "bongo> Baby Bongo v3.0 150% smart - smarter brain + web search + notes" }
+    elseif ($t -eq "version") { Write-Host "bongo> Baby Bongo v4.0 max brain - smarter brain + web search + notes" }
     elseif ($t -in @("clear notes","delete all notes","remove all notes")) {
         $Notes = @(); Save-Memory; Write-Host "bongo> All notes deleted"
     }
