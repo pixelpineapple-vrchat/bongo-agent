@@ -32,6 +32,7 @@ def save_memory(memory):
 
 
 HISTORY = []  # last few messages so baby Bongo remembers the conversation
+GAME = {"tag_rounds": 0, "tag_score": 0}
 
 
 def reply(text, memory):
@@ -65,6 +66,12 @@ def reply(text, memory):
                 "  bananas       - how many bananas eaten\n"
                 "  clear history - forget this chat\n"
                 "  version       - baby Bongo version\n"
+                "  play tag      - tag mini-game vs Bongo\n"
+                "  left/right/straight - chase Bongo in tag\n"
+                "  play minecraft - mining mini-game\n"
+                "  mine          - mine a block\n"
+                "  inventory     - show your blocks\n"
+                "  build         - build with your blocks\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -121,6 +128,44 @@ def reply(text, memory):
         return "Chat forgotten, fresh monke brain 🧠🍌"
     if t == "version":
         return "Baby Bongo v2.0 - smarter brain + web search + notes 🦍⚡"
+    if t in ("play tag", "play gorilla tag", "tag"):
+        GAME["tag_rounds"] = 3
+        GAME["tag_score"] = 0
+        return "🦍 TAG GAME! Bongo is running! 3 rounds - type left, right, or straight to chase him!"
+    if t in ("left", "right", "straight") and GAME["tag_rounds"] > 0:
+        GAME["tag_rounds"] -= 1
+        bongo_went = random.choice(["left", "right", "straight"])
+        if t == bongo_went:
+            GAME["tag_score"] += 1
+            msg = f"🏷️ TAGGED! Bongo went {bongo_went} and you caught him!"
+        else:
+            msg = f"💨 Missed! Bongo went {bongo_went}, you went {t}!"
+        if GAME["tag_rounds"] == 0:
+            return msg + f"\n🏆 Game over! You tagged Bongo {GAME['tag_score']}/3 times! Type 'play tag' to go again."
+        return msg + f" ({GAME['tag_rounds']} rounds left - left, right, or straight?)"
+    if t in ("play minecraft", "minecraft"):
+        return "⛏️ MINECRAFT MINI! Type 'mine' to mine blocks, 'inventory' to see them, 'build' to build something!"
+    if t == "mine":
+        block = random.choice(["dirt 🟫", "stone 🪨", "wood 🪵", "coal ⚫", "iron ⚪", "gold 🟡", "diamond 💎", "banana block 🍌"])
+        inv = memory.setdefault("inventory", {})
+        name = block.split()[0]
+        inv[name] = inv.get(name, 0) + 1
+        save_memory(memory)
+        rare = " RARE!!!" if name in ("diamond", "gold") else ""
+        return f"⛏️ You mined {block}!{rare} (type 'mine' again or 'inventory')"
+    if t == "inventory":
+        inv = memory.get("inventory", {})
+        if not inv:
+            return "Inventory empty! Type 'mine' to get blocks ⛏️"
+        return "🎒 Inventory:\n" + "\n".join(f"- {k}: {v}" for k, v in inv.items())
+    if t == "build":
+        inv = memory.get("inventory", {})
+        total = sum(inv.values())
+        if total < 5:
+            return f"You need 5 blocks to build, you have {total}. Keep mining ⛏️"
+        memory["inventory"] = {}
+        save_memory(memory)
+        return f"🏠 You built a {random.choice(['banana house 🍌', 'monke treehouse 🌳', 'diamond castle 💎', 'gorilla cave 🦍'])} with {total} blocks!"
     answer = ask_ai(text, memory)
     if answer:
         return answer

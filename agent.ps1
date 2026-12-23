@@ -3,6 +3,7 @@ $MemoryFile = Join-Path $PSScriptRoot "memory.json"
 $Owner = "BmoreInLifeFan"
 $Notes = @()
 $Bananas = 0
+$TagRounds = 0; $TagScore = 0; $Inventory = @{}
 
 if (Test-Path $MemoryFile) {
     try {
@@ -10,11 +11,12 @@ if (Test-Path $MemoryFile) {
         if ($saved.owner) { $Owner = $saved.owner }
         if ($saved.notes) { $Notes = @($saved.notes) }
         if ($saved.bananas) { $Bananas = [int]$saved.bananas }
+        if ($saved.inventory) { $saved.inventory.PSObject.Properties | ForEach-Object { $Inventory[$_.Name] = [int]$_.Value } }
     } catch {}
 }
 
 function Save-Memory {
-    @{ owner = $Owner; notes = $Notes; bananas = $Bananas } | ConvertTo-Json | Set-Content $MemoryFile
+    @{ owner = $Owner; notes = $Notes; bananas = $Bananas; inventory = $Inventory } | ConvertTo-Json | Set-Content $MemoryFile
 }
 
 $History = @()  # last messages so baby Bongo remembers the conversation
@@ -80,7 +82,31 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | quit" }
+    elseif ($t -in @("play tag","play gorilla tag","tag")) { $TagRounds = 3; $TagScore = 0; Write-Host "bongo> TAG GAME! Bongo is running! 3 rounds - type left, right, or straight to chase him!" }
+    elseif ($t -in @("left","right","straight") -and $TagRounds -gt 0) {
+        $TagRounds--; $went = @("left","right","straight") | Get-Random
+        if ($t -eq $went) { $TagScore++; Write-Host "bongo> TAGGED! Bongo went $went and you caught him!" }
+        else { Write-Host "bongo> Missed! Bongo went $went, you went $t!" }
+        if ($TagRounds -eq 0) { Write-Host "bongo> Game over! You tagged Bongo $TagScore/3 times! Type 'play tag' to go again." }
+        else { Write-Host "bongo> $TagRounds rounds left - left, right, or straight?" }
+    }
+    elseif ($t -in @("play minecraft","minecraft")) { Write-Host "bongo> MINECRAFT MINI! Type 'mine' to mine blocks, 'inventory' to see them, 'build' to build!" }
+    elseif ($t -eq "mine") {
+        $block = @("dirt","stone","wood","coal","iron","gold","diamond","banana") | Get-Random
+        if (-not $Inventory.ContainsKey($block)) { $Inventory[$block] = 0 }
+        $Inventory[$block]++; Save-Memory
+        Write-Host "bongo> You mined $block! (type 'mine' again or 'inventory')"
+    }
+    elseif ($t -eq "inventory") {
+        if ($Inventory.Count -eq 0) { Write-Host "bongo> Inventory empty! Type 'mine' to get blocks" }
+        else { $Inventory.GetEnumerator() | ForEach-Object { Write-Host "bongo> - $($_.Key): $($_.Value)" } }
+    }
+    elseif ($t -eq "build") {
+        $total = ($Inventory.Values | Measure-Object -Sum).Sum
+        if ($total -lt 5) { Write-Host "bongo> You need 5 blocks to build, you have $total. Keep mining" }
+        else { $Inventory = @{}; Save-Memory; Write-Host "bongo> You built a $(@('banana house','monke treehouse','diamond castle','gorilla cave') | Get-Random) with $total blocks!" }
+    }
     elseif ($t -eq "date") { Write-Host "bongo> Today is $(Get-Date -Format 'dddd, MMMM d, yyyy')" }
     elseif ($t.StartsWith("calc ")) {
         $expr = $t.Substring(5).Trim()
