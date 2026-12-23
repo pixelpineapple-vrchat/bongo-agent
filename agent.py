@@ -32,7 +32,7 @@ def save_memory(memory):
 
 
 HISTORY = []  # last few messages so baby Bongo remembers the conversation
-GAME = {"tag_rounds": 0, "tag_score": 0}
+GAME = {"tag_rounds": 0, "tag_score": 0, "guess": None, "guess_tries": 0}
 
 
 def reply(text, memory):
@@ -76,6 +76,8 @@ def reply(text, memory):
                 "  draw banana   - text picture (banana/monke/tree/house/rocket)\n"
                 "  draw X        - AI text picture of anything\n"
                 "  draw big X    - BIG colored text art like a picture\n"
+                "  guess game    - guess Bongo's number 1-20\n"
+                "  story         - Bongo tells a tiny story\n"
                 "  quit          - exit")
     if t == "joke":
         return random.choice(JOKES)
@@ -118,6 +120,8 @@ def reply(text, memory):
         return f"🪙 {random.choice(['Heads!', 'Tails!'])}"
     if t in ("roll dice", "roll a dice", "dice"):
         return f"🎲 You rolled a {random.randint(1, 6)}!"
+    if t.startswith("pick ") and " or " not in t:
+        return "Try: pick pizza or burgers 🦍"
     if t.startswith("pick ") and " or " in t:
         options = [o.strip() for o in text[len("pick "):].split(" or ") if o.strip()]
         return f"Bongo picks: {random.choice(options)} 🦍" if options else "Try: pick pizza or burgers"
@@ -177,6 +181,24 @@ def reply(text, memory):
         return draw_big(text[len("draw big "):].strip(), memory)
     if t.startswith("draw "):
         return draw_ascii(text[len("draw "):].strip(), memory)
+    if t in ("left", "right", "straight"):
+        return "Type 'play tag' first, then chase me! 🦍"
+    if t in ("guess game", "play guess", "guessing game"):
+        GAME["guess"] = random.randint(1, 20); GAME["guess_tries"] = 0
+        return "🔢 I'm thinking of a number 1-20. Type a number to guess!"
+    if GAME["guess"] is not None and t.isdigit():
+        GAME["guess_tries"] += 1
+        n = int(t)
+        if n == GAME["guess"]:
+            tries = GAME["guess_tries"]; GAME["guess"] = None
+            return f"🎉 CORRECT! It was {n}! You got it in {tries} tries 🍌"
+        return "⬆️ Higher!" if n < GAME["guess"] else "⬇️ Lower!"
+    if t == "story":
+        return random.choice([
+            "Once Bongo climbed a giant tree, got stuck, and ate 10 bananas waiting for rescue. The end 🍌",
+            "Baby Bongo typed so fast his keyboard caught fire. He put it out with banana juice. The end ⚡",
+            "Bongo raced a reindeer, lost, then won a rematch by swinging through the trees. The end 🦌",
+        ])
     answer = ask_ai(text, memory)
     if answer:
         return answer

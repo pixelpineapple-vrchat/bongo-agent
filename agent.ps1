@@ -3,7 +3,7 @@ $MemoryFile = Join-Path $PSScriptRoot "memory.json"
 $Owner = "BmoreInLifeFan"
 $Notes = @()
 $Bananas = 0
-$TagRounds = 0; $TagScore = 0; $Inventory = @{}
+$TagRounds = 0; $TagScore = 0; $Inventory = @{}; $Guess = $null; $GuessTries = 0
 
 if (Test-Path $MemoryFile) {
     try {
@@ -82,7 +82,7 @@ while ($true) {
     $t = $text.ToLower().Trim()
     if ($t -eq "quit" -or $t -eq "exit") { Write-Host "bongo> Bye! Monke out"; break }
     elseif ($t -in @("hi","hello","hey")) { Write-Host "bongo> Yo $Owner! Bongo here. Type 'help' to see what I can do." }
-    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | make vr game | draw banana | draw big banana | quit" }
+    elseif ($t -eq "help") { Write-Host "bongo> Commands: joke | time | date | calc 2+2 | flip coin | roll dice | pick A or B | banana | bananas | remember X | notes | remove note N | clear notes | search X | my name is X | who am i | clear history | version | play tag | play minecraft | mine | inventory | build | make vr game | draw banana | draw big banana | guess game | story | quit" }
     elseif ($t -in @("play tag","play gorilla tag","tag")) { $TagRounds = 3; $TagScore = 0; Write-Host "bongo> TAG GAME! Bongo is running! 3 rounds - type left, right, or straight to chase him!" }
     elseif ($t -in @("left","right","straight") -and $TagRounds -gt 0) {
         $TagRounds--; $went = @("left","right","straight") | Get-Random
@@ -117,6 +117,7 @@ while ($true) {
     }
     elseif ($t -in @("flip coin","coin flip","flip a coin")) { Write-Host "bongo> $(@('Heads!','Tails!') | Get-Random)" }
     elseif ($t -in @("roll dice","roll a dice","dice")) { Write-Host "bongo> You rolled a $(Get-Random -Minimum 1 -Maximum 7)!" }
+    elseif ($t.StartsWith("pick ") -and -not $t.Contains(" or ")) { Write-Host "bongo> Try: pick pizza or burgers" }
     elseif ($t.StartsWith("pick ") -and $t.Contains(" or ")) {
         $options = $text.Substring(5) -split " or " | Where-Object { $_.Trim() }
         Write-Host "bongo> Bongo picks: $($options | Get-Random)"
@@ -222,6 +223,15 @@ while ($true) {
             default  { Write-Host "bongo> $(Ask-AI "Draw a simple ASCII art picture of: $what. ONLY the picture made of symbols. No words, no letters, no labels, no explanation. Max 12 lines.")" }
         }
     }
+
+    elseif ($t -in @("left","right","straight")) { Write-Host "bongo> Type 'play tag' first, then chase me!" }
+    elseif ($t -in @("guess game","play guess","guessing game")) { $Guess = Get-Random -Minimum 1 -Maximum 21; $GuessTries = 0; Write-Host "bongo> I'm thinking of a number 1-20. Type a number to guess!" }
+    elseif ($null -ne $Guess -and $t -match '^\d+$') {
+        $GuessTries++; $n = [int]$t
+        if ($n -eq $Guess) { Write-Host "bongo> CORRECT! It was $n! You got it in $GuessTries tries"; $Guess = $null }
+        elseif ($n -lt $Guess) { Write-Host "bongo> Higher!" } else { Write-Host "bongo> Lower!" }
+    }
+    elseif ($t -eq "story") { Write-Host "bongo> $(@('Once Bongo climbed a giant tree, got stuck, and ate 10 bananas waiting for rescue. The end','Baby Bongo typed so fast his keyboard caught fire. He put it out with banana juice. The end','Bongo raced a reindeer, lost, then won a rematch by swinging through the trees. The end') | Get-Random)" }
     else {
         $answer = Ask-AI $text
         if ($answer) { Write-Host "bongo> $answer" }
