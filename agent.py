@@ -181,8 +181,8 @@ def reply(text, memory):
 
 
 ASCII_ART = {
-    "banana": "   __\n  /  |\n |   |\n  \\  |\n   \\ |\n    \\|  BANANA! 🍌",
-    "monke": "  /\\_/\\\n ( o.o )\n  > ^ <   BONGO! 🦍",
+    "banana": "   __\n  /  |\n |   |\n  \\  |\n   \\ |\n    \\|",
+    "monke": "  /\\_/\\\n ( o.o )\n  > ^ <",
     "tree": "    *\n   ***\n  *****\n *******\n    |\n    |",
     "house": "   /\\\n  /  \\\n /____\\\n | [] |\n |____|",
     "rocket": "   /\\\n  |  |\n  |🚀|\n /|  |\\\n  |__|\n  /  \\",
@@ -194,7 +194,7 @@ def draw_ascii(what, memory):
     key = what.lower().strip()
     if key in ASCII_ART:
         return ASCII_ART[key]
-    ans = ask_ai(f"Draw a simple ASCII art picture of: {what}. Use only text characters, max 12 lines, no explanation, just the art.", memory)
+    ans = ask_ai(f"Draw a simple ASCII art picture of: {what}. ONLY the picture made of symbols only. No words, no letters, no labels, no explanation. Max 12 lines.", memory)
     return ans or "Monke art glitch, try: draw banana"
 
 def make_vr_game():
@@ -257,7 +257,7 @@ def ask_ai(question, memory):
             "max_tokens": 1200,
             "include_reasoning": False,
             "messages": [
-                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Be playful with monke humor, but be 150% smart: think carefully before answering, explain why/how step by step with a fun example, give the real answer first then the funny part, admit when unsure instead of guessing, remember the whole conversation so follow-ups like 'why?' make sense, and end hard answers with a one-line summary."},
+                {"role": "system", "content": f"You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is {owner}. Be 150% smart but talk clean and simple: short plain-text replies, no markdown, no bold, no headings, no extra details. Only explain step by step when asked why or how. Remember the conversation so follow-ups make sense."},
             ] + HISTORY[-20:] + [
                 {"role": "user", "content": question},
             ],

@@ -40,7 +40,7 @@ function Ask-AI($question) {
                 model = "nvidia/nemotron-3-ultra-550b-a55b:free"
                 max_tokens = 1200
                 include_reasoning = $false
-                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be playful with monke humor, but be 150% smart: think carefully before answering, explain why/how step by step with a fun example, give the real answer first then the funny part, admit when unsure instead of guessing, remember the whole conversation so follow-ups like 'why?' make sense, and end hard answers with a one-line summary." }) + $script:History + @(@{ role = "user"; content = $question })
+                messages = @(@{ role = "system"; content = "You are Bongo, a funny friendly Gorilla Tag monke AI agent. Your owner is $Owner. Be 150% smart but talk clean and simple: short plain-text replies, no markdown, no bold, no headings, no extra details. Only explain step by step when asked why or how. Remember the conversation so follow-ups make sense." }) + $script:History + @(@{ role = "user"; content = $question })
             } | ConvertTo-Json -Depth 5
             $res = Invoke-RestMethod -Uri "https://ai-gateway.kilo.ai/api/v1/chat/completions" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 90
             $answer = $res.choices[0].message.content
@@ -191,12 +191,12 @@ while ($true) {
     elseif ($t.StartsWith("draw ")) {
         $what = $t.Substring(5).Trim()
         switch ($what) {
-            "banana" { Write-Host "bongo>    __`n  /  |`n |   |`n  \  |`n   \ |`n    \|  BANANA!" }
-            "monke"  { Write-Host "bongo>   /\_/\`n ( o.o )`n  > ^ <   BONGO!" }
+            "banana" { Write-Host "bongo>    __`n  /  |`n |   |`n  \  |`n   \ |`n    \|" }
+            "monke"  { Write-Host "bongo>   /\_/\`n ( o.o )`n  > ^ <" }
             "tree"   { Write-Host "bongo>     *`n    ***`n   *****`n  *******`n     |" }
             "house"  { Write-Host "bongo>    /\`n   /  \`n  /____\`n  | [] |`n  |____|" }
             "rocket" { Write-Host "bongo>    /\`n   |  |`n   |  |`n  /|  |\`n   |__|" }
-            default  { Write-Host "bongo> $(Ask-AI "Draw a simple ASCII art picture of: $what. Use only text characters, max 12 lines, no explanation, just the art.")" }
+            default  { Write-Host "bongo> $(Ask-AI "Draw a simple ASCII art picture of: $what. ONLY the picture made of symbols. No words, no letters, no labels, no explanation. Max 12 lines.")" }
         }
     }
     else {
